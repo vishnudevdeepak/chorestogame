@@ -8,47 +8,8 @@ export function getDemoSceneSvg(choreId: ChoreType, phase: 'before' | 'after'): 
   switch (choreId) {
     case 'dishes':
       return phase === 'before'
-        ? encodeSvg(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
-  <rect width="640" height="420" fill="#F8FAFC"/>
-  <g stroke="#E2E8F0" stroke-width="1.5">
-    <path d="M0 70 H640 M0 140 H640 M0 210 H640 M106 0 V255 M212 0 V255 M318 0 V255 M424 0 V255 M530 0 V255"/>
-  </g>
-  <rect y="255" width="640" height="165" fill="#EDEBE4"/>
-  <rect x="130" y="275" width="360" height="110" rx="10" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2.5"/>
-  <path d="M310 275 V195 C310 175 340 175 340 198" fill="none" stroke="#94A3B8" stroke-width="10" stroke-linecap="round"/>
-  <ellipse cx="240" cy="340" rx="68" ry="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-  <ellipse cx="245" cy="326" rx="65" ry="17" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
-  <ellipse cx="235" cy="312" rx="60" ry="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-  <ellipse cx="248" cy="298" rx="54" ry="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
-  <circle cx="220" cy="298" r="6" fill="#FB923C" opacity="0.85"/>
-  <circle cx="255" cy="294" r="4" fill="#F59E0B" opacity="0.75"/>
-  <ellipse cx="385" cy="328" rx="56" ry="22" transform="rotate(-14 385 328)" fill="#64748B" stroke="#475569" stroke-width="2.5"/>
-  <rect x="425" y="278" width="90" height="11" rx="5" transform="rotate(-28 425 278)" fill="#64748B"/>
-  <rect x="52" y="218" width="38" height="44" rx="4" fill="#FB923C"/>
-  <path d="M90 228 H100 A8 10 0 0 1 100 250 H90" fill="none" stroke="#FB923C" stroke-width="5"/>
-  <rect x="530" y="212" width="36" height="48" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <rect x="576" y="225" width="32" height="35" rx="4" fill="#60A5FA"/>
-  <rect x="498" y="348" width="44" height="22" rx="4" fill="#FDE047" transform="rotate(12 498 348)"/>
-</svg>`)
-        : encodeSvg(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
-  <rect width="640" height="420" fill="#F8FAFC"/>
-  <g stroke="#E2E8F0" stroke-width="1.5">
-    <path d="M0 70 H640 M0 140 H640 M0 210 H640 M106 0 V255 M212 0 V255 M318 0 V255 M424 0 V255 M530 0 V255"/>
-  </g>
-  <rect y="255" width="640" height="165" fill="#F1EFE9"/>
-  <rect x="130" y="275" width="360" height="110" rx="10" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2.5"/>
-  <circle cx="310" cy="332" r="13" fill="#94A3B8" stroke="#64748B" stroke-width="2"/>
-  <path d="M310 275 V195 C310 175 340 175 340 198" fill="none" stroke="#CBD5E1" stroke-width="10" stroke-linecap="round"/>
-  <rect x="515" y="232" width="102" height="32" rx="6" fill="#64748B"/>
-  <line x1="532" y1="208" x2="532" y2="254" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-  <line x1="546" y1="208" x2="546" y2="254" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-  <line x1="560" y1="208" x2="560" y2="254" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-  <rect x="580" y="218" width="24" height="34" rx="4" fill="#60A5FA"/>
-  <rect x="65" y="212" width="28" height="44" rx="6" fill="#4ADE80"/>
-  <rect x="74" y="200" width="10" height="12" fill="#E2E8F0"/>
-</svg>`);
+        ? '/images/dishes-before.jpg'
+        : '/images/dishes-after.jpg';
 
     case 'desk':
       return phase === 'before'

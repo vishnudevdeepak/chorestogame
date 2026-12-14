@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Settings } from 'lucide-react';
 import {
-  IconCamera,
+  IconHome,
   IconLayoutList,
   IconTrophy,
 } from '@tabler/icons-react';
@@ -13,13 +13,18 @@ import { ProofFeed } from './components/ProofFeed';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { SettingsModal } from './components/SettingsModal';
 import { AuthPage } from './components/AuthPage';
+import { LandingPage } from './components/LandingPage';
 
-type ActiveTab = 'capture' | 'feed' | 'leaderboard' | 'auth';
+type ActiveTab = 'landing' | 'home' | 'feed' | 'leaderboard' | 'auth';
 
 export function App() {
   const [state, setState] = useState<SquadState | null>(null);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('capture');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('landing');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState<boolean>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return Boolean(params.get('user'));
+  });
   const [currentUserId, setCurrentUserId] = useState<string>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('user') || 'alex';
@@ -107,14 +112,15 @@ export function App() {
   const handleAuthSuccess = (member: SquadMember, nextState: SquadState) => {
     setState(nextState);
     setCurrentUserId(member.id);
-    setActiveTab('capture');
+    setIsSignedIn(true);
+    setActiveTab('home');
   };
 
   const navItems = [
     {
-      name: 'Log Chore',
-      link: '#capture',
-      icon: <IconCamera className="h-4 w-4 text-neutral-500 dark:text-white" />,
+      name: 'Home',
+      link: '#home',
+      icon: <IconHome className="h-4 w-4 text-neutral-500 dark:text-white" />,
     },
     {
       name: `Feed (${state.posts.length})`,
@@ -129,7 +135,8 @@ export function App() {
   ];
 
   const handleNav = (link: string) => {
-    if (link === '#capture') setActiveTab('capture');
+    if (link === '#landing') setActiveTab('landing');
+    else if (link === '#home') setActiveTab('home');
     else if (link === '#feed') setActiveTab('feed');
     else if (link === '#leaderboard') setActiveTab('leaderboard');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -139,65 +146,75 @@ export function App() {
     <div className="relative isolate min-h-screen text-gray-800">
       <BackgroundCubesGrid className="fixed inset-0 -z-10" />
 
-      <FloatingNav
-        alwaysVisible
-        className="top-4"
-        navItems={navItems}
-        activeLink={`#${activeTab}`}
-        onNavigate={handleNav}
-        leadingSlot={
-          <div className="flex items-center gap-2 pl-2.5 pr-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-orange-500" />
-            <span className="hidden text-xs font-bold tracking-tight text-neutral-900 sm:inline">
-              ChoreBoard
-            </span>
-          </div>
-        }
-        ctaSlot={
-          <div className="flex items-center gap-1.5 pr-0.5">
-            <select
-              aria-label="Active squad member"
-              value={currentUser.id}
-              onChange={(e) => setCurrentUserId(e.target.value)}
-              className="rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-800 focus:outline-none hover:bg-neutral-200/70"
-            >
-              {state.members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.streakDays}d)
-                </option>
-              ))}
-            </select>
-
+      {activeTab !== 'landing' && (
+        <FloatingNav
+          alwaysVisible
+          className="top-4"
+          navItems={navItems}
+          activeLink={`#${activeTab}`}
+          onNavigate={handleNav}
+          leadingSlot={
             <button
               type="button"
-              onClick={() => {
+              onClick={() => handleNav('#landing')}
+              className="flex items-center gap-2 pl-2.5 pr-1 text-left"
+            >
+              <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-orange-500" />
+              <span className="hidden text-xs font-bold tracking-tight text-neutral-900 sm:inline">
+                ChoreBoard
+              </span>
+            </button>
+          }
+          ctaSlot={
+            <div className="flex items-center gap-1.5 pr-0.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-800">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: currentUser.avatarColor }}
+                />
+                {currentUser.name}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="rounded-full bg-neutral-100 p-2 text-neutral-600 transition-colors hover:bg-neutral-200/70 hover:text-neutral-900"
+                title="Settings"
+              >
+                <Settings className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          }
+        />
+      )}
+
+      {/* Main Layout */}
+      {activeTab === 'landing' ? (
+        <main className="mx-auto flex min-h-screen max-w-6xl items-center px-4 py-10 sm:px-6">
+          <div className="w-full">
+            <LandingPage
+              signedInUserName={isSignedIn ? currentUser.name : null}
+              onSignUp={() => {
                 setActiveTab('auth');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="rounded-full bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-white transition-all hover:bg-neutral-800 hover:shadow-lg hover:shadow-neutral-900/20"
-            >
-              Sign Up
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="rounded-full bg-neutral-100 p-2 text-neutral-600 transition-colors hover:bg-neutral-200/70 hover:text-neutral-900"
-              title="Settings"
-            >
-              <Settings className="h-3.5 w-3.5" />
-            </button>
+              onStartChore={() => {
+                setActiveTab('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onViewFeed={() => {
+                setActiveTab('feed');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
           </div>
-        }
-      />
-
-      {/* Main Layout */}
-      {activeTab === 'auth' ? (
+        </main>
+      ) : activeTab === 'auth' ? (
         <main className="mx-auto max-w-6xl px-4 pt-24 pb-10 sm:px-6">
           <AuthPage
             initialScreen="signup"
             onAuthenticated={handleAuthSuccess}
-            onCancel={() => setActiveTab('capture')}
+            onCancel={() => setActiveTab('landing')}
           />
         </main>
       ) : (
@@ -209,7 +226,7 @@ export function App() {
           }`}
         >
           <section className="min-w-0">
-            {activeTab === 'capture' && (
+            {activeTab === 'home' && (
               <ChoreCaptureFlow
                 currentUser={currentUser}
                 onPublished={() => setActiveTab('feed')}
@@ -224,7 +241,7 @@ export function App() {
                 onVote={handleVote}
                 onComment={handleComment}
                 onSimulateVotes={handleSimulateVotes}
-                onJumpToCapture={() => setActiveTab('capture')}
+                onJumpToCapture={() => setActiveTab('home')}
               />
             )}
 
