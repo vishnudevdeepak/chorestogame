@@ -20,6 +20,7 @@ import {
 } from '../utils/imageDelta';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { ChoreIcon } from './ChoreIcon';
+import { apiUrl } from '../utils/api';
 
 interface ChoreCaptureFlowProps {
   currentUser: SquadMember;
@@ -181,7 +182,7 @@ export const ChoreCaptureFlow: React.FC<ChoreCaptureFlowProps> = ({
       const totalDuration = Math.max(4, elapsedSeconds + timerBoostSeconds);
       const metrics = await computeImageDeltaMetrics(beforeShot.dataUrl, shot.dataUrl);
 
-      const res = await fetch('/api/judge', {
+      const res = await fetch(apiUrl('/api/judge'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -215,7 +216,7 @@ export const ChoreCaptureFlow: React.FC<ChoreCaptureFlowProps> = ({
 
     try {
       const totalDuration = Math.max(4, elapsedSeconds + timerBoostSeconds);
-      const res = await fetch('/api/posts', {
+      const res = await fetch(apiUrl('/api/posts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -237,7 +238,7 @@ export const ChoreCaptureFlow: React.FC<ChoreCaptureFlowProps> = ({
       const data = (await res.json()) as { post: ChorePost };
 
       if (simulateVotes) {
-        await fetch(`/api/posts/${data.post.id}/simulate-votes`, {
+        await fetch(apiUrl(`/api/posts/${data.post.id}/simulate-votes`), {
           method: 'POST',
         });
       }

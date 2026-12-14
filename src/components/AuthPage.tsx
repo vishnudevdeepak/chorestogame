@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import type { SquadMember, SquadState } from '@shared/types';
+import { apiUrl } from '../utils/api';
 
 export type AuthScreen = 'welcome' | 'login' | 'signup';
 
@@ -33,7 +34,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setBusy(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/auth/signup', {
+      const res = await fetch(apiUrl('/api/auth/signup'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email, password }),
@@ -59,7 +60,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setBusy(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -84,9 +85,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setBusy(true);
     setErrorMsg(null);
     try {
-      const demoEmail =
-        provider === 'google' ? 'alex@choreboard.app' : 'maya@choreboard.app';
-      const res = await fetch('/api/auth/login', {
+      const demoEmail = provider === 'google' ? 'alex' : 'maya';
+      const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: demoEmail, password: 'demo-oauth-session' }),

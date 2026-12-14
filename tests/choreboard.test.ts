@@ -6,6 +6,8 @@ import {
 } from '../shared/constants';
 import { runLocalDeltaJudge } from '../server/aiJudge';
 import { createSeedState } from '../server/store';
+import healthHandler from '../api/health';
+import judgeHandler from '../api/judge';
 import type { ChorePost } from '../shared/types';
 
 describe('ChoreBoard scoring & anti-cheat logic', () => {
@@ -98,6 +100,63 @@ describe('ChoreBoard scoring & anti-cheat logic', () => {
     expect(board[3].rank).toBe(4);
     expect(board[3].isLastPlace).toBe(true);
     expect(board[0].weeklyScore).toBeGreaterThanOrEqual(board[1].weeklyScore);
+  });
+
+  it('executes Vercel serverless handlers for /api/health and /api/judge', async () => {
+    const createMockRes = () => {
+      const result: { statusCode: number; body: unknown; headers: Record<string, string> } = {
+        statusCode: 200,
+        body: null,
+        headers: {},
+      };
+      const res = {
+        setHeader(k: string, v: string) {
+          result.headers[k] = v;
+          return res;
+        },
+        status(code: number) {
+          result.statusCode = code;
+          return res;
+        },
+        json(data: unknown) {
+          result.body = data;
+          return res;
+        },
+        send(data: unknown) {
+          result.body = data;
+          return res;
+        },
+        end() {
+          return res;
+        },
+      };
+      return { res, result };
+    };
+
+    const h = createMockRes();
+    healthHandler({ method: 'GET' } as never, h.res as never);
+    expect(h.result.statusCode).toBe(200);
+    expect((h.result.body as { ok: boolean }).ok).toBe(true);
+
+    const j = createMockRes();
+    await judgeHandler(
+      {
+        method: 'POST',
+        body: {
+          choreId: 'dishes',
+          beforeImage: 'data:image/jpeg;base64,AAA',
+          afterImage: 'data:image/jpeg;base64,BBB',
+          durationSeconds: 30,
+          visualChangePercent: 50,
+          clutterReduction: 35,
+        },
+      } as never,
+      j.res as never
+    );
+    expect(j.result.statusCode).toBe(200);
+    expect(
+      (j.result.body as { judgment: { antiCheatStatus: string } }).judgment.antiCheatStatus
+    ).toBe('verified');
   });
 });
 

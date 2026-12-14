@@ -14,6 +14,7 @@ import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { SettingsModal } from './components/SettingsModal';
 import { AuthPage } from './components/AuthPage';
 import { LandingPage } from './components/LandingPage';
+import { apiUrl } from './utils/api';
 
 type ActiveTab = 'landing' | 'home' | 'feed' | 'leaderboard' | 'auth';
 
@@ -33,14 +34,14 @@ export function App() {
   useEffect(() => {
     let mounted = true;
 
-    fetch('/api/state')
+    fetch(apiUrl('/api/state'))
       .then((r) => r.json())
       .then((data: SquadState) => {
         if (mounted) setState(data);
       })
       .catch(() => {});
 
-    const es = new EventSource('/api/events');
+    const es = new EventSource(apiUrl('/api/events'));
     es.onmessage = (evt) => {
       try {
         const next = JSON.parse(evt.data) as SquadState;
@@ -68,7 +69,7 @@ export function App() {
     state.members.find((m) => m.id === currentUserId) ?? state.members[0];
 
   const handleVote = async (postId: string, vote: VibeVoteType) => {
-    const res = await fetch(`/api/posts/${postId}/vote`, {
+    const res = await fetch(apiUrl(`/api/posts/${postId}/vote`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ voterId: currentUser.id, vote }),
@@ -77,7 +78,7 @@ export function App() {
   };
 
   const handleComment = async (postId: string, text: string) => {
-    const res = await fetch(`/api/posts/${postId}/comment`, {
+    const res = await fetch(apiUrl(`/api/posts/${postId}/comment`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: currentUser.id, text }),
@@ -86,7 +87,7 @@ export function App() {
   };
 
   const handleSimulateVotes = async (postId: string) => {
-    const res = await fetch(`/api/posts/${postId}/simulate-votes`, {
+    const res = await fetch(apiUrl(`/api/posts/${postId}/simulate-votes`), {
       method: 'POST',
     });
     if (res.ok) setState(await res.json());
@@ -96,7 +97,7 @@ export function App() {
     losersPenalty: string;
     geminiApiKey?: string;
   }) => {
-    const res = await fetch('/api/settings', {
+    const res = await fetch(apiUrl('/api/settings'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -105,7 +106,7 @@ export function App() {
   };
 
   const handleResetDemo = async () => {
-    const res = await fetch('/api/reset', { method: 'POST' });
+    const res = await fetch(apiUrl('/api/reset'), { method: 'POST' });
     if (res.ok) setState(await res.json());
   };
 

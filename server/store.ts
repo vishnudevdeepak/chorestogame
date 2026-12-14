@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import type {
@@ -10,9 +11,14 @@ import type {
 } from '../shared/types';
 import { getDemoSceneSvg } from '../shared/demoScenes';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR =
+  process.env.CHOREBOARD_DATA_DIR ||
+  (process.env.VERCEL
+    ? path.join(os.tmpdir(), 'choreboard-data')
+    : path.resolve(process.cwd(), 'data'));
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 const AUTH_PATH = path.join(DATA_DIR, 'auth.json');
+const DEMO_EMAIL_DOMAIN = process.env.DEMO_EMAIL_DOMAIN || 'choreboard.app';
 
 const AVATAR_PALETTE = ['#F97316', '#3B82F6', '#8B5CF6', '#10B981', '#0EA5E9', '#EC4899'];
 
@@ -230,7 +236,9 @@ export function createSeedState(): SquadState {
   return {
     weekLabel: 'Week 50 • Squad Sprint',
     weekEndsAt: getEndOfWeekIso(),
-    losersPenalty: 'Last place buys Friday boba for the squad',
+    losersPenalty:
+      process.env.DEFAULT_LOSERS_PENALTY ||
+      'Last place buys Friday boba for the squad',
     hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
     members,
     posts,
@@ -463,7 +471,7 @@ class ChoreStore {
         m.name.toLowerCase() === identifier ||
         m.handle.toLowerCase() === identifier ||
         m.handle.toLowerCase() === `@${identifier}` ||
-        `${m.id}@choreboard.app` === identifier
+        `${m.id}@${DEMO_EMAIL_DOMAIN}` === identifier
     );
 
     if (!member) {
